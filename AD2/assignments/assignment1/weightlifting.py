@@ -55,11 +55,11 @@ def weightlifting_recursive(P: List[int], w: int, p: int) -> bool:
         return True
     if (p == 0):
         return False
-    last_value = P[p-1]
+    last_value = P[p-1] # The last weight value in list of weights
 
     # Recursive case(s)
-    include = weightlifting_recursive(P, w - last_value, p - 1) # recursion invariant is p - 1
-    exclude = weightlifting_recursive(P, w, p - 1) # recursion invariant is p - 1
+    include = weightlifting_recursive(P, w - last_value, p - 1) # Include weight P[p-1] to weight list
+    exclude = weightlifting_recursive(P, w, p - 1) # Exclude weight P[p-1] from weight list
     return include or exclude
 
 
@@ -74,20 +74,18 @@ def weightlifting_top_down(P: List[int], w: int, dp_matrix: List[List[None]]) ->
           weightlifting_top_down(P, 11, dp_matrix) returns False
     '''
     def helper_weightlifting(i: int, w: int) -> bool:
-        '''
-        Pre: 
-        Post:
-        '''
         # Base case(s)
         if (w == 0):
             return True
         if (i >= len(P)):
             return False
-        
+
+        # When position (i,w) has a value then return the value
         if dp_matrix[i][w] is not None:
             return dp_matrix[i][w]
         
         include = False
+        # Include all weights from list that are less or equal to goal weight
         if P[i] <= w:
             include = helper_weightlifting(i + 1, w - P[i])
         exclude = helper_weightlifting(i + 1, w)
@@ -97,7 +95,9 @@ def weightlifting_top_down(P: List[int], w: int, dp_matrix: List[List[None]]) ->
     # These are needed in order to pass 'self.assertIsNotNone(dp_matrix[-1][-1], 
     #                                   'weightlifting_top_down must use '
     #                                   'dp_matrix for memoisation.')'
-    # This code is not really necessary. Memoisation is still implemented without this code
+    
+    # Base case(s)
+    # Same as in weightlifting_recursive() but instead it sets the last position in matrix to True/False
     if (w == 0):
         dp_matrix[-1][-1] = True
     if (len(P) == 0):

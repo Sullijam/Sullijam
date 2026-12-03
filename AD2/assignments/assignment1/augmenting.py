@@ -28,7 +28,6 @@ appear publicly on the internet, both during a course instance and
 forever after.
 '''
 # If your solution needs a queue, then you can use deque.
-
 # If you need to log information during tests, execution, or both,
 # then you can use this library:
 # Basic example:
