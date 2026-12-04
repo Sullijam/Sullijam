@@ -21,9 +21,9 @@
    *    Difficulty
    * Storing of scoreboard
    * Levels
+   * TODO: game loop
    */
 
 int main() {
-  printf("Hello World!");
   return 0;
 }
