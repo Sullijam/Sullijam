@@ -1,5 +1,7 @@
  #include <stdio.h>
- 
+ #include <stdbool.h>
+ #include "nibbles_logic.h"
+
  /**
   * @game_specifications
   * Difficulty setting 1-100
@@ -25,5 +27,10 @@
    */
 
 int main() {
+  int current_direction;
+  while (true) {
+    current_direction = *input_from_user(&current_direction);
+    printf("%d \n", current_direction);
+  }
   return 0;
 }
