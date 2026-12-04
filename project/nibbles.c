@@ -1,7 +1,29 @@
-/**
-Snake game
-Must make effective use of memory
-Atleast one use of pointers
-Should be played in terminal with later upgrading to full UI 
-Minimize computing power (perhaps use parallel programming if applicable)
-*/
+ #include <stdio.h>
+ 
+ /**
+  * @game_specifications
+  * Difficulty setting 1-100
+  *     Defines speed of Nibbles
+  * Different maps
+  *     Changes after eating numbers 1-9
+  * Score
+  * Lives
+  * Multiplayer compatability
+  */
+
+  /**
+   * @software_TODO
+   * Implement game logic
+   *    Collision detection
+   *    Position of Nibbles
+   *        Increasing length of Nibbles
+   *    Position of numbers
+   *    Difficulty
+   * Storing of scoreboard
+   * Levels
+   */
+
+int main() {
+  printf("Hello World!");
+  return 0;
+}
