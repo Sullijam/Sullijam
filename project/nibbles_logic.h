@@ -1,11 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_events.h>
 
 /// @brief 
-/// @param direction 
-/// @return 
-int* input_from_user(int* direction);
-
-/// @brief 
-/// @return 
-int movement();
+void direction(SDL_Event* event);
