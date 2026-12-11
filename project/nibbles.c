@@ -31,20 +31,62 @@
 
 int main(int argc, char *argv[]) {
   // returns zero on success else non-zero
-  // TODO: put window init to seperate function 
+  // TODO: put window init to separate function 
   if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
       printf("error initializing SDL: %s\n", SDL_GetError());
   }
   SDL_Window* win = SDL_CreateWindow("GAME", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1000, 1000, 0);
-  while (1);
+  // triggers the program that controls
+  // your graphics hardware and sets flags
+  Uint32 render_flags = SDL_RENDERER_ACCELERATED;
+  // creates a renderer to render our images
+  SDL_Renderer* rend = SDL_CreateRenderer(win, -1, render_flags);
+  
+  // stores position and size of image
+  SDL_Rect dest;
+
+  // adjust height and width of our image box.
+  dest.w /= 6;
+  dest.h /= 6;
+
+  // sets initial x-position of object
+  dest.x = (1000 - dest.w) / 2;
+
+  // sets initial y-position of object
+  dest.y = (1000 - dest.h) / 2;
+
+  // render a rectangle
+  SDL_RenderRect(rend, &dest);
 
   SDL_Event input;
-  // gameloop
-  while (SDL_PollEvent(&input)) {
-    switch (input.type) {
-      case SDL_KEYDOWN:
-        direction(&input);
+  int curr_direction = NULL;
+  int close = 0;
+
+  // animation loop
+  while (!close) {
+    // gameloop
+    while (SDL_PollEvent(&input)) {
+      switch (input.type) {
+        case SDL_QUIT:
+          // quitting the game
+          close = 1;
+          break;
+        case SDL_KEYDOWN:
+          direction(&input, &curr_direction);
+          break;
+      }
     }
+    // TODO: add animation functions here
   }
+
+  // destroy renderer
+  SDL_DestroyRenderer(rend);
+
+  // destroy window
+  SDL_DestroyWindow(win);
+    
+  // close SDL
+  SDL_Quit();
+
   return 0;
 }
