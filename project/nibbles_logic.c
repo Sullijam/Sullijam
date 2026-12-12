@@ -15,56 +15,76 @@
  * TODO: handle input
  */
 
-void direction(SDL_Event* event, int* curr_direction) {
+void direction(SDL_Event* event, int* curr_direction, SDL_Rect* nibbles)
+{
     // run cases for a specific keypress
-    SDL_Log("Key %c was pressed.\n", event->key.keysym.scancode);
+    SDL_Log("Key %c was pressed.\n", event->key.keysym.sym);
     SDL_Keycode key_pressed = SDL_GetKeyFromScancode(event->key.keysym.scancode);
     switch (key_pressed) {
-        case SDLK_UP: // move up
-            if (&curr_direction == NULL) { // base case, we just started the game
-                *curr_direction = SDLK_UP;
+        case SDLK_w: // move up
+            if (*curr_direction == SDLK_UNKNOWN) { // base case, we just started the game
+                *curr_direction = SDLK_w;
+                nibbles->y -= 10;
+                SDL_Log("Nibbles moved up. First move");
             }
-            else if(&curr_direction == SDLK_DOWN) {} // cant move in opposite direction, collides with self
+            else if(*curr_direction == SDLK_s) {} // can't move in opposite direction, collides with self
             else {
-                *curr_direction = SDLK_UP;
+                *curr_direction = SDLK_w;
+                nibbles->y -= 10;
+                SDL_Log("Nibbles moved up");
             } break;
-        case SDLK_DOWN: // move down
-            if (&curr_direction == NULL) {
-                *curr_direction = SDLK_DOWN;
+        case SDLK_s: // move down
+            if (*curr_direction == SDLK_UNKNOWN) {
+                *curr_direction = SDLK_s;
+                nibbles->y += 10;
+                SDL_Log("Nibbles moved down. First move");
             }
-            else if(&curr_direction == SDLK_UP) {}
+            else if(*curr_direction == SDLK_UP) {}
             else {
-                *curr_direction = SDLK_DOWN;
+                *curr_direction = SDLK_s;
+                nibbles->y += 10;
+                SDL_Log("Nibbles moved down");
             } break; 
-        case SDLK_LEFT: // move left
-            if (&curr_direction == NULL) {
-                *curr_direction = SDLK_LEFT;
+        case SDLK_a: // move left
+            if (*curr_direction == SDLK_UNKNOWN) {
+                *curr_direction = SDLK_a;
+                nibbles->x -= 50;
+                SDL_Log("Nibbles moved left. First move");
             }
-            else if(&curr_direction == SDLK_RIGHT) {}
+            else if(*curr_direction == SDLK_d) {}
             else {
-                *curr_direction = SDLK_LEFT;
+                *curr_direction = SDLK_a;
+                nibbles->x -= 50;
+                SDL_Log("Nibbles moved left");
             } break; 
-        case SDLK_RIGHT: // move right
-            if (&curr_direction == NULL) {
-                *curr_direction = SDLK_RIGHT;
+        case SDLK_d: // move right
+            if (*curr_direction == SDLK_UNKNOWN) {
+                *curr_direction = SDLK_d;
+                nibbles->x += 50;
+                SDL_Log("Nibbles moved right. First move");
             }
-            else if(&curr_direction == SDLK_LEFT) {}
+            else if(*curr_direction == SDLK_a) {}
             else {
-                *curr_direction = SDLK_RIGHT;
+                *curr_direction = SDLK_d;
+                nibbles->x += 50;
+                SDL_Log("Nibbles moved right");
             } break;
     }
     return;
 }
 
 
-bool update_display() {
+bool update_display()
+{
     return false;
 }
 
-int update_score() {
-    return 0;
+int update_score()
+{
+    return 1;
 }
 
-int show_score() {
-    return 0;
+int show_score()
+{
+    return 1;
 }

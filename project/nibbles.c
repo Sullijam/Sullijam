@@ -27,9 +27,12 @@
    * Storing of scoreboard
    * Levels
    * TODO: game loop
+   * TODO: migrate to SDL3
+   * TODO: write tests for all files
    */
 
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[])
+{
   // returns zero on success else non-zero
   // TODO: put window init to separate function 
   if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
@@ -43,23 +46,40 @@ int main(int argc, char *argv[]) {
   SDL_Renderer* rend = SDL_CreateRenderer(win, -1, render_flags);
   
   // stores position and size of image
-  SDL_Rect dest;
+  SDL_Rect rect;
 
   // adjust height and width of our image box.
-  dest.w /= 6;
-  dest.h /= 6;
+  rect.w = 20;
+  rect.h = 20;
 
   // sets initial x-position of object
-  dest.x = (1000 - dest.w) / 2;
+  rect.x = (1000 - rect.w) / 2;
 
   // sets initial y-position of object
-  dest.y = (1000 - dest.h) / 2;
+  rect.y = (1000 - rect.h) / 2;
 
-  // render a rectangle
-  SDL_RenderRect(rend, &dest);
+  // colors in Uint8
+  Uint8 red = 255;
+  Uint8 green = 255;
+  Uint8 blue = 255;
+
+  // specify color of renderer with max opaque
+  SDL_SetRenderDrawColor(rend, 0, 0, 0, SDL_ALPHA_OPAQUE);
+  
+  // clear window
+  SDL_RenderClear(rend);
+
+  // specify color of renderer with max opaque
+  SDL_SetRenderDrawColor(rend, red, 0, 0, SDL_ALPHA_OPAQUE);
+
+  // fill the rect with a color
+  SDL_RenderFillRect(rend, &rect);
+
+  // update renderer
+  SDL_RenderPresent(rend);
 
   SDL_Event input;
-  int curr_direction = NULL;
+  int curr_direction = SDLK_UNKNOWN;
   int close = 0;
 
   // animation loop
@@ -72,11 +92,15 @@ int main(int argc, char *argv[]) {
           close = 1;
           break;
         case SDL_KEYDOWN:
-          direction(&input, &curr_direction);
+          direction(&input, &curr_direction, &rect);
           break;
       }
+      // re-render nibbles
+      SDL_RenderFillRect(rend, &rect);
+      // update renderer
+      SDL_RenderPresent(rend);
+      // TODO: erase rectangles after moving
     }
-    // TODO: add animation functions here
   }
 
   // destroy renderer
