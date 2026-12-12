@@ -39,7 +39,7 @@ void direction(SDL_Event* event, int* curr_direction, SDL_Rect* nibbles)
                 nibbles->y += 10;
                 SDL_Log("Nibbles moved down. First move");
             }
-            else if(*curr_direction == SDLK_UP) {}
+            else if(*curr_direction == SDLK_w) {}
             else {
                 *curr_direction = SDLK_s;
                 nibbles->y += 10;
