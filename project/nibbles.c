@@ -95,20 +95,8 @@ int main(int argc, char *argv[])
           direction(&input, &curr_direction, &rect);
           break;
       }
-      // specify color of renderer with max opaque
-      SDL_SetRenderDrawColor(rend, 0, 0, 0, SDL_ALPHA_OPAQUE);
-      
-      // clear window
-      SDL_RenderClear(rend);
 
-      // specify color of renderer with max opaque
-      SDL_SetRenderDrawColor(rend, red, 0, 0, SDL_ALPHA_OPAQUE);
-
-      // fill the rect with a color
-      SDL_RenderFillRect(rend, &rect);
-      // update renderer
-      SDL_RenderPresent(rend);
-      // TODO: erase rectangles after moving
+      update_display(&rend, &rect);
     }
   }
 

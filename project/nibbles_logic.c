@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <stdbool.h>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_events.h>
@@ -11,7 +10,6 @@
  * TODO: Length
  * TODO: Level changing
  * TODO: Current difficulty
- * TODO: Use SDL for keypress
  * TODO: handle input
  */
 
@@ -74,9 +72,22 @@ void direction(SDL_Event* event, int* curr_direction, SDL_Rect* nibbles)
 }
 
 
-bool update_display()
+void update_display(SDL_Renderer* rend, SDL_Rect* rect)
 {
-    return false;
+    // specify color of renderer with max opaque
+    SDL_SetRenderDrawColor(rend, 0, 0, 0, SDL_ALPHA_OPAQUE);
+      
+    // clear window
+    SDL_RenderClear(rend);
+
+    // specify color of renderer with max opaque
+    SDL_SetRenderDrawColor(rend, 255, 0, 0, SDL_ALPHA_OPAQUE);
+
+    // fill the rect with a color
+    SDL_RenderFillRect(rend, &rect);
+
+    // update renderer
+    SDL_RenderPresent(rend);
 }
 
 int update_score()
