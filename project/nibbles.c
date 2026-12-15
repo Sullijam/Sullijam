@@ -5,6 +5,8 @@
 #include <SDL2/SDL_timer.h>
 #include "nibbles_logic.h"
 
+#define WINDOW_SIZE 1000
+#define NIBBLES_SIZE 10
  /**
   * @game_specifications
   * Difficulty setting 1-100
@@ -31,6 +33,18 @@
    * TODO: write tests for all files
    */
 
+// TODO: maybe move this???
+struct Nibbles *create_nibbles(int width, int height)
+{
+  struct Nibbles *new_segment = (struct Nibbles*)malloc(sizeof(struct Nibbles));
+  new_segment->head.h = height;
+  new_segment->head.w = width;
+  new_segment->head.y = (WINDOW_SIZE - height) / 2;
+  new_segment->head.x = (WINDOW_SIZE - width) / 2;
+  new_segment->tail = NULL;
+  return new_segment;
+}
+
 int main(int argc, char *argv[])
 {
   // returns zero on success else non-zero
@@ -38,68 +52,54 @@ int main(int argc, char *argv[])
   if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
       printf("error initializing SDL: %s\n", SDL_GetError());
   }
-  SDL_Window* win = SDL_CreateWindow("GAME", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1000, 1000, 0);
+  SDL_Window* win = SDL_CreateWindow("GAME", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WINDOW_SIZE, WINDOW_SIZE, 0);
   // triggers the program that controls
   // your graphics hardware and sets flags
   Uint32 render_flags = SDL_RENDERER_ACCELERATED;
-  // creates a renderer to render our images
+  // creates a renderer to render nibbles
   SDL_Renderer* rend = SDL_CreateRenderer(win, -1, render_flags);
   
-  // stores position and size of image
-  SDL_Rect rect;
+  Nibbles *nibbles = create_nibbles(NIBBLES_SIZE, NIBBLES_SIZE);
+  length_of_nibbles = 3;
 
-  // adjust height and width of our image box.
-  rect.w = 20;
-  rect.h = 20;
-
-  // sets initial x-position of object
-  rect.x = (1000 - rect.w) / 2;
-
-  // sets initial y-position of object
-  rect.y = (1000 - rect.h) / 2;
-
-  // colors in Uint8
-  Uint8 red = 255;
-  Uint8 green = 255;
-  Uint8 blue = 255;
-
-  // specify color of renderer with max opaque
-  SDL_SetRenderDrawColor(rend, 0, 0, 0, SDL_ALPHA_OPAQUE);
-  
-  // clear window
-  SDL_RenderClear(rend);
-
-  // specify color of rectangle
-  SDL_SetRenderDrawColor(rend, red, 0, 0, SDL_ALPHA_OPAQUE);
-
-  // fill the rect with a color
-  SDL_RenderFillRect(rend, &rect);
-
-  // update renderer
-  SDL_RenderPresent(rend);
+  Nibbles *current_nibbles = nibbles->tail;
+  for (int i = 1; i <= length_of_nibbles; i++) {
+    current_nibbles->tail = create_nibbles(NIBBLES_SIZE, NIBBLES_SIZE);
+    current_nibbles = current_nibbles->tail;
+  }
+  // render screen and nibbles
+  update_display(rend, nibbles);
 
   SDL_Event input;
   int curr_direction = SDLK_UNKNOWN;
-  int close = 0;
-
+  bool close = 0;
+  // TODO: add a start screen
   // animation loop
   while (!close) {
     // gameloop
-    while (SDL_PollEvent(&input)) {
+    while (SDL_PollEvent(&input)) { // handles all inputs then exits while loop
       switch (input.type) {
         case SDL_QUIT:
           // quitting the game
           close = 1;
           break;
         case SDL_KEYDOWN:
-          direction(&input, &curr_direction, &rect);
+          direction(&input, &curr_direction, &nibbles);
           break;
       }
-
-      update_display(&rend, &rect);
+    }
+    // update after each tick
+    move_nibbles(&nibbles, &curr_direction); // move each square of nibbles FIXME
+    if (collision_detection(&nibbles)) {
+      SDL_Log("Nibbles collided, GAME OVER");
+      close = 1;
+    }
+    else {
+      update_display(rend, &nibbles);
+      SDL_Delay(117-difficulty); // magic number FIXME
     }
   }
-
+  // TODO: must free() nibbles
   // destroy renderer
   SDL_DestroyRenderer(rend);
 

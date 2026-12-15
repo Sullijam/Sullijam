@@ -4,14 +4,17 @@
 #include <SDL2/SDL_timer.h>
 #include "nibbles_logic.h"
 
+#define SPEED 10
+#define WINDOW_SIZE 1000
+
 /**
- * TODO: Movement
  * TODO: Collision detection
  * TODO: Length
  * TODO: Level changing
- * TODO: Current difficulty
- * TODO: handle input
  */
+
+// difficulty setting, default value
+int difficulty = 10; 
 
 void direction(SDL_Event* event, int* curr_direction, SDL_Rect* nibbles)
 {
@@ -22,57 +25,63 @@ void direction(SDL_Event* event, int* curr_direction, SDL_Rect* nibbles)
         case SDLK_w: // move up
             if (*curr_direction == SDLK_UNKNOWN) { // base case, we just started the game
                 *curr_direction = SDLK_w;
-                nibbles->y -= 10;
                 SDL_Log("Nibbles moved up. First move");
             }
             else if(*curr_direction == SDLK_s) {} // can't move in opposite direction, collides with self
             else {
                 *curr_direction = SDLK_w;
-                nibbles->y -= 10;
                 SDL_Log("Nibbles moved up");
             } break;
         case SDLK_s: // move down
             if (*curr_direction == SDLK_UNKNOWN) {
                 *curr_direction = SDLK_s;
-                nibbles->y += 10;
                 SDL_Log("Nibbles moved down. First move");
             }
             else if(*curr_direction == SDLK_w) {}
             else {
                 *curr_direction = SDLK_s;
-                nibbles->y += 10;
                 SDL_Log("Nibbles moved down");
             } break; 
         case SDLK_a: // move left
             if (*curr_direction == SDLK_UNKNOWN) {
                 *curr_direction = SDLK_a;
-                nibbles->x -= 50;
                 SDL_Log("Nibbles moved left. First move");
             }
             else if(*curr_direction == SDLK_d) {}
             else {
                 *curr_direction = SDLK_a;
-                nibbles->x -= 50;
                 SDL_Log("Nibbles moved left");
             } break; 
         case SDLK_d: // move right
             if (*curr_direction == SDLK_UNKNOWN) {
                 *curr_direction = SDLK_d;
-                nibbles->x += 50;
                 SDL_Log("Nibbles moved right. First move");
             }
             else if(*curr_direction == SDLK_a) {}
             else {
                 *curr_direction = SDLK_d;
-                nibbles->x += 50;
                 SDL_Log("Nibbles moved right");
             } break;
     }
-    return;
 }
 
+void move_nibbles(SDL_Rect* rect, int* curr_direction)
+{
+    if (*curr_direction == SDLK_w) { // moving up
+        rect->y -= SPEED;
+    }
+    else if (*curr_direction == SDLK_s) { // moving down
+        rect->y += SPEED;
+    }
+    else if (*curr_direction == SDLK_a) { // moving left
+        rect->x -= SPEED;
+    }
+    else { // last valid input is right SDLK_d
+        rect->x += SPEED;
+    }
+}
 
-void update_display(SDL_Renderer* rend, SDL_Rect* rect)
+void update_display(SDL_Renderer* rend, Nibbles* rect)
 {
     // specify color of renderer with max opaque
     SDL_SetRenderDrawColor(rend, 0, 0, 0, SDL_ALPHA_OPAQUE);
@@ -80,22 +89,37 @@ void update_display(SDL_Renderer* rend, SDL_Rect* rect)
     // clear window
     SDL_RenderClear(rend);
 
-    // specify color of renderer with max opaque
+    // specify color of nibbles
     SDL_SetRenderDrawColor(rend, 255, 0, 0, SDL_ALPHA_OPAQUE);
 
     // fill the rect with a color
-    SDL_RenderFillRect(rend, &rect);
+    SDL_RenderFillRect(rend, &rect->head);
+    Nibbles* current = rect;
+    while (rect->tail != NULL) {
+        SDL_RenderFillRect(rend, current->head); // FIXME
+        current = current->tail;
+    }
 
     // update renderer
     SDL_RenderPresent(rend);
 }
 
-int update_score()
+void change_difficulty(int* new_difficulty)
 {
-    return 1;
+    difficulty = *new_difficulty;
 }
 
-int show_score()
+int curr_difficulty()
 {
-    return 1;
+    return difficulty;
+}
+
+bool collision_detection(SDL_Rect* rect)
+{
+    if (rect->x > 1000 || rect->y > 1000 || rect->x < 0 || rect->y < 0) {
+        return true;
+    }
+    else {
+        return false;
+    }
 }
