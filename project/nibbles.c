@@ -7,6 +7,7 @@
 
 #define WINDOW_SIZE 1000
 #define NIBBLES_SIZE 10
+#define NIBBLES_LENGTH 3
  /**
   * @game_specifications
   * Difficulty setting 1-100
@@ -32,17 +33,42 @@
    * TODO: migrate to SDL3
    * TODO: write tests for all files
    */
-
-// TODO: maybe move this???
+  
 struct Nibbles *create_nibbles(int width, int height)
 {
-  struct Nibbles *new_segment = (struct Nibbles*)malloc(sizeof(struct Nibbles));
+  struct Nibbles *new_segment = (struct Nibbles*)calloc(1, sizeof(struct Nibbles));
   new_segment->head.h = height;
   new_segment->head.w = width;
   new_segment->head.y = (WINDOW_SIZE - height) / 2;
   new_segment->head.x = (WINDOW_SIZE - width) / 2;
   new_segment->tail = NULL;
   return new_segment;
+}
+
+Nibbles* init_nibbles()
+{
+  Nibbles *nibbles = create_nibbles(NIBBLES_SIZE, NIBBLES_SIZE);
+  Nibbles *current_nibbles = nibbles->tail;
+  for (int i = 1; i <= NIBBLES_LENGTH; i++) {
+    current_nibbles = create_nibbles(NIBBLES_SIZE, NIBBLES_SIZE);
+    current_nibbles = current_nibbles->tail;
+  }
+  return nibbles;
+}
+
+void destroy_nibbles(Nibbles *nibbles)
+{ // free all of nibbles from memory
+  if (nibbles->tail == NULL) {
+    free(nibbles);
+  }
+  else {
+    Nibbles *next_nibbles = nibbles->tail;
+    while (next_nibbles != NULL) {
+      free(nibbles);
+      nibbles = next_nibbles;
+      next_nibbles = next_nibbles->tail;
+    }
+  }
 }
 
 int main(int argc, char *argv[])
@@ -59,14 +85,7 @@ int main(int argc, char *argv[])
   // creates a renderer to render nibbles
   SDL_Renderer* rend = SDL_CreateRenderer(win, -1, render_flags);
   
-  Nibbles *nibbles = create_nibbles(NIBBLES_SIZE, NIBBLES_SIZE);
-  length_of_nibbles = 3;
-
-  Nibbles *current_nibbles = nibbles->tail;
-  for (int i = 1; i <= length_of_nibbles; i++) {
-    current_nibbles->tail = create_nibbles(NIBBLES_SIZE, NIBBLES_SIZE);
-    current_nibbles = current_nibbles->tail;
-  }
+  Nibbles *nibbles = init_nibbles();
   // render screen and nibbles
   update_display(rend, nibbles);
 
@@ -84,22 +103,22 @@ int main(int argc, char *argv[])
           close = 1;
           break;
         case SDL_KEYDOWN:
-          direction(&input, &curr_direction, &nibbles);
+          direction(&input, &curr_direction, nibbles);
           break;
       }
     }
     // update after each tick
-    move_nibbles(&nibbles, &curr_direction); // move each square of nibbles FIXME
-    if (collision_detection(&nibbles)) {
+    move_nibbles(nibbles, &curr_direction); // move each square of nibbles FIXME
+    if (collision_detection(nibbles)) {
       SDL_Log("Nibbles collided, GAME OVER");
       close = 1;
     }
     else {
-      update_display(rend, &nibbles);
+      update_display(rend, nibbles);
       SDL_Delay(117-difficulty); // magic number FIXME
     }
   }
-  // TODO: must free() nibbles
+  destroy_nibbles(&nibbles);
   // destroy renderer
   SDL_DestroyRenderer(rend);
 

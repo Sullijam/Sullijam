@@ -1,8 +1,12 @@
-# set the compiler
-CC := clang
+C_COMPILER       = gcc
+C_OPTIONS        = -Wall -pedantic -g
+C_LINK_OPTIONS   = -lm 
+COV_OPTIONS      = --coverage
+CUNIT_LINK       = -lcunit
+VALGRIND_OPTIONS = --leak-check=full --error-exitcode=1 --show-leak-kinds=all
+VALGRIND_QUIET   = --quie
+MODULES          = `sdl2-config --cflags --libs`
 
-# set the compiler flags
-CFLAGS := `sdl2-config --libs --cflags` -ggdb3 -O0 --std=c99 -Wall -lm
 # add header files here
 HDRS := nibbles_logic.h
 
@@ -10,30 +14,48 @@ HDRS := nibbles_logic.h
 SRCS := nibbles.c nibbles_logic.c
 
 # generate names of object files
-OBJS := $(SRCS:.c=.o)
+OBJS := $(SRCS:.c=.o) test_nibbles.o
 
 # name of executable
 EXEC := run_nibbles
 
 # default recipe
 all: $(EXEC)
- 
-showfont: showfont.c Makefile
-	$(CC) -o $@ $@.c $(CFLAGS) $(LIBS)
-
-glfont: glfont.c Makefile
-	$(CC) -o $@ $@.c $(CFLAGS) $(LIBS)
 
 # recipe for building the final executable
 $(EXEC): $(OBJS) $(HDRS) Makefile
-	$(CC) -o $@ $(OBJS) $(CFLAGS)
+	$(C_COMPILER) $(C_OPTIONS) -o $@ $(OBJS) $(MODULES)
 
 # recipe for building object files
 #$(OBJS): $(@:.o=.c) $(HDRS) Makefile
-#    $(CC) -o $@ $(@:.o=.c) -c $(CFLAGS)
+#    $(C_COMPILER) -o $@ $(@:.o=.c) -c $(C_OPTIONS)
+
+test_nibbles: test_nibbles.o $(OBJS)
+	$(C_COMPILER) $(C_OPTIONS) test_nibbles.c $(SRCS) -o $@ $(MODULES) $(CUNIT_LINK)
+
+test: test_nibbles
+	./test_nibbles
+
+cov_backend: # enter files and .h files
+	$(C_COMPILER) $(C_OPTIONS) $(COV_OPTIONS) $< $(word 2, $^) $(word 3, $^) $(word 4, $^) $(word 5, $^) $(word 6, $^) $(word 7, $^) -o $@ -lm
+
+run_coverage: cov_backend
+	./cov_backend --mode=silent
+
+coverage:
+	make run_coverage
+	lcov --rc lcov_branch_coverage=1 --capture --directory . --output-file coverage_backend.info 
+	lcov --rc lcov_branch_coverage=1 --add-tracefile coverage_backend.info -o coverage.info
+	genhtml coverage.info --rc lcov_branch_coverage=1 --output-directory out_cov
+	@echo "#####################################################"
+	@echo "# Test coverage available at: '/out_cov/index.html' #"
+	@echo "#####################################################"
+	rm -f *.gcno *.gcda
+
+memcheck: 
 
 # recipe to clean the workspace
 clean:
-	rm -f $(EXEC) $(OBJS)
+	rm -f $(EXEC) test_nibbles $(OBJS)
 
 .PHONY: all clean

@@ -16,7 +16,8 @@
 // difficulty setting, default value
 int difficulty = 10; 
 
-void direction(SDL_Event* event, int* curr_direction, SDL_Rect* nibbles)
+// TODO: remove either curr_direction or nibbles parameter
+void direction(SDL_Event* event, int* curr_direction, Nibbles* nibbles)
 {
     // run cases for a specific keypress
     SDL_Log("Key %c was pressed.\n", event->key.keysym.sym);
@@ -65,22 +66,24 @@ void direction(SDL_Event* event, int* curr_direction, SDL_Rect* nibbles)
     }
 }
 
-void move_nibbles(SDL_Rect* rect, int* curr_direction)
+void move_nibbles(Nibbles* rect, int* curr_direction)
 {
-    if (*curr_direction == SDLK_w) { // moving up
-        rect->y -= SPEED;
+    if (*curr_direction == SDLK_UNKNOWN) {} // wait for input from user
+    else if (*curr_direction == SDLK_w) { // moving up
+        rect->head.y -= SPEED;
     }
     else if (*curr_direction == SDLK_s) { // moving down
-        rect->y += SPEED;
+        rect->head.y += SPEED;
     }
     else if (*curr_direction == SDLK_a) { // moving left
-        rect->x -= SPEED;
+        rect->head.x -= SPEED;
     }
     else { // last valid input is right SDLK_d
-        rect->x += SPEED;
+        rect->head.x += SPEED;
     }
 }
 
+// TODO: read if modules used in project should also be tested
 void update_display(SDL_Renderer* rend, Nibbles* rect)
 {
     // specify color of renderer with max opaque
@@ -94,10 +97,9 @@ void update_display(SDL_Renderer* rend, Nibbles* rect)
 
     // fill the rect with a color
     SDL_RenderFillRect(rend, &rect->head);
-    Nibbles* current = rect;
     while (rect->tail != NULL) {
-        SDL_RenderFillRect(rend, current->head); // FIXME
-        current = current->tail;
+        SDL_RenderFillRect(rend, &rect->head); // FIXME
+        rect = rect->tail;
     }
 
     // update renderer
@@ -114,9 +116,9 @@ int curr_difficulty()
     return difficulty;
 }
 
-bool collision_detection(SDL_Rect* rect)
+bool collision_detection(Nibbles* rect)
 {
-    if (rect->x > 1000 || rect->y > 1000 || rect->x < 0 || rect->y < 0) {
+    if (rect->head.x > 1000 || rect->head.y > 1000 || rect->head.x < 0 || rect->head.y < 0) {
         return true;
     }
     else {
