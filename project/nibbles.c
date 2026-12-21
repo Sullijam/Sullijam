@@ -33,7 +33,8 @@
    * TODO: migrate to SDL3
    * TODO: write tests for all files
    */
-  
+
+
 struct Nibbles *create_nibbles(int width, int height)
 {
   struct Nibbles *new_segment = (struct Nibbles*)calloc(1, sizeof(struct Nibbles));
@@ -71,10 +72,11 @@ void destroy_nibbles(Nibbles *nibbles)
   }
 }
 
+/// TODO: must take out everything inside main and let main only run a game_loop() function, PRIORITY!
 int main(int argc, char *argv[])
 {
   // returns zero on success else non-zero
-  // TODO: put window init to separate function 
+  /// TODO: put window init to separate function 
   if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
       printf("error initializing SDL: %s\n", SDL_GetError());
   }

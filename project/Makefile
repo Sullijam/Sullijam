@@ -8,7 +8,7 @@ VALGRIND_QUIET   = --quie
 MODULES          = `sdl2-config --cflags --libs`
 
 # add header files here
-HDRS := nibbles_logic.h
+HDRS := nibbles.h nibbles_logic.h
 
 # add source files here
 SRCS := nibbles.c nibbles_logic.c

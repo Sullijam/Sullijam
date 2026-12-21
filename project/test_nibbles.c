@@ -1,6 +1,10 @@
 #include <CUnit/Basic.h>
 #include <stdbool.h>
+#include <SDL2/SDL.h>
+#include "nibbles.h"
 #include "nibbles_logic.h"
+
+#define NIBBLES_SIZE 10
 
 int init_suite(void) {
     // Change this function if you want to do something *before* you
@@ -16,6 +20,7 @@ int clean_suite(void) {
 
 void test_nibbles_moves_in_correct_direction(void)
 {
+    // game_loop()
     CU_ASSERT_TRUE(false);
 }
 
