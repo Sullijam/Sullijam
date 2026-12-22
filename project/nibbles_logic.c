@@ -16,66 +16,65 @@
 // difficulty setting, default value
 int difficulty = 10; 
 
-// TODO: remove either curr_direction or nibbles parameter
-void direction(SDL_Event* event, int* curr_direction, Nibbles* nibbles)
+void direction(SDL_Event* event, Nibbles* nibbles)
 {
     // run cases for a specific keypress
     SDL_Log("Key %c was pressed.\n", event->key.keysym.sym);
     SDL_Keycode key_pressed = SDL_GetKeyFromScancode(event->key.keysym.scancode);
     switch (key_pressed) {
         case SDLK_w: // move up
-            if (*curr_direction == SDLK_UNKNOWN) { // base case, we just started the game
-                *curr_direction = SDLK_w;
+            if (nibbles->curr_direction == SDLK_UNKNOWN) { // base case, we just started the game
+                nibbles->curr_direction = SDLK_w;
                 SDL_Log("Nibbles moved up. First move");
             }
-            else if(*curr_direction == SDLK_s) {} // can't move in opposite direction, collides with self
+            else if(nibbles->curr_direction == SDLK_s) {} // can't move in opposite direction, collides with self
             else {
-                *curr_direction = SDLK_w;
+                nibbles->curr_direction = SDLK_w;
                 SDL_Log("Nibbles moved up");
             } break;
         case SDLK_s: // move down
-            if (*curr_direction == SDLK_UNKNOWN) {
-                *curr_direction = SDLK_s;
+            if (nibbles->curr_direction == SDLK_UNKNOWN) {
+                nibbles->curr_direction = SDLK_s;
                 SDL_Log("Nibbles moved down. First move");
             }
-            else if(*curr_direction == SDLK_w) {}
+            else if(nibbles->curr_direction == SDLK_w) {}
             else {
-                *curr_direction = SDLK_s;
+                nibbles->curr_direction = SDLK_s;
                 SDL_Log("Nibbles moved down");
             } break; 
         case SDLK_a: // move left
-            if (*curr_direction == SDLK_UNKNOWN) {
-                *curr_direction = SDLK_a;
+            if (nibbles->curr_direction == SDLK_UNKNOWN) {
+                nibbles->curr_direction = SDLK_a;
                 SDL_Log("Nibbles moved left. First move");
             }
-            else if(*curr_direction == SDLK_d) {}
+            else if(nibbles->curr_direction == SDLK_d) {}
             else {
-                *curr_direction = SDLK_a;
+                nibbles->curr_direction = SDLK_a;
                 SDL_Log("Nibbles moved left");
             } break; 
         case SDLK_d: // move right
-            if (*curr_direction == SDLK_UNKNOWN) {
-                *curr_direction = SDLK_d;
+            if (nibbles->curr_direction == SDLK_UNKNOWN) {
+                nibbles->curr_direction = SDLK_d;
                 SDL_Log("Nibbles moved right. First move");
             }
-            else if(*curr_direction == SDLK_a) {}
+            else if(nibbles->curr_direction == SDLK_a) {}
             else {
-                *curr_direction = SDLK_d;
+                nibbles->curr_direction = SDLK_d;
                 SDL_Log("Nibbles moved right");
             } break;
     }
 }
 
-void move_nibbles(Nibbles* rect, int* curr_direction)
+void move_nibbles(Nibbles* rect)
 {
-    if (*curr_direction == SDLK_UNKNOWN) {} // wait for input from user
-    else if (*curr_direction == SDLK_w) { // moving up
+    if (rect->curr_direction == SDLK_UNKNOWN) {} // wait for input from user
+    else if (rect->curr_direction == SDLK_w) { // moving up
         rect->head.y -= SPEED;
     }
-    else if (*curr_direction == SDLK_s) { // moving down
+    else if (rect->curr_direction == SDLK_s) { // moving down
         rect->head.y += SPEED;
     }
-    else if (*curr_direction == SDLK_a) { // moving left
+    else if (rect->curr_direction == SDLK_a) { // moving left
         rect->head.x -= SPEED;
     }
     else { // last valid input is right SDLK_d

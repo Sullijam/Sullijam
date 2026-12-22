@@ -1,6 +1,7 @@
 #include <CUnit/Basic.h>
 #include <stdbool.h>
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_scancode.h>
 #include "nibbles.h"
 #include "nibbles_logic.h"
 
@@ -20,7 +21,33 @@ int clean_suite(void) {
 
 void test_nibbles_moves_in_correct_direction(void)
 {
-    // game_loop()
+    Nibbles *nibbles = init_nibbles();
+    SDL_Event input;
+    bool close = 0;
+    SDL_Event *event;
+    SDL_Event test_event;
+    SDL_zero(test_event);
+    test_event.type = SDL_KEYDOWN;
+    test_event.key.type = SDL_KEYDOWN;
+    test_event.key.keysym.scancode = SDL_SCANCODE_W;
+    test_event.key.keysym.sym = SDLK_w;
+    SDL_PushEvent(&test_event);
+    /// TODO: put SDL_PushEvent() inside of for loop. Loop through each direction and add onto event list
+    /// and then test after each move if nibbles moved correctly
+    while (!close) {
+      while (SDL_PollEvent(&input)) { // handles all inputs then exits while loop
+        switch (input.type) {
+          case SDL_QUIT:
+            // quitting the game
+            close = 1;
+            break;
+          case SDL_KEYDOWN:
+            direction(&input, nibbles);
+            break;
+        }
+      }
+        move_nibbles(nibbles); // move each square of nibbles FIXME
+    }
     CU_ASSERT_TRUE(false);
 }
 

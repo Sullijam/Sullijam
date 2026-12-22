@@ -3,7 +3,14 @@
 #include "nibbles_logic.h"
 
 /// @brief function that callocs struct nibbles
-/// @param width the width of nibbles head
-/// @param height the height of nibbles head
+/// @param width the width of nibbles head, all parts will be square
 /// @return pointer to Nibbles struct
-Nibbles *create_nibbles(int width, int height);
+Nibbles *create_nibbles(int width);
+
+/// @brief initialize nibbles in memory
+/// @return pointer to nibbles
+Nibbles* init_nibbles();
+
+/// @brief free nibbles, goes through all parts of nibbles
+/// @param nibbles the nibbles to free
+void destroy_nibbles(Nibbles *nibbles);
