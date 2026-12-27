@@ -19,36 +19,102 @@ int clean_suite(void) {
     return 0;
 }
 
-void test_nibbles_moves_in_correct_direction(void)
+/// TODO: First assert works but the rest is wrong. Must be something 
+/// wrong with SDL_PushEvent() or how events are located/made inside test
+void test_nibbles_direction_logic_is_correct(void)
 {
+    // Each case tests a single direction. It also tests so that nibbles cant move in opposite 
+    // direction of current direction and current direction after gamestart is correct.
     Nibbles *nibbles = init_nibbles();
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_UNKNOWN);
     SDL_Event input;
-    bool close = 0;
-    SDL_Event *event;
     SDL_Event test_event;
+    SDL_zero(input);
     SDL_zero(test_event);
     test_event.type = SDL_KEYDOWN;
     test_event.key.type = SDL_KEYDOWN;
     test_event.key.keysym.scancode = SDL_SCANCODE_W;
     test_event.key.keysym.sym = SDLK_w;
     SDL_PushEvent(&test_event);
-    /// TODO: put SDL_PushEvent() inside of for loop. Loop through each direction and add onto event list
-    /// and then test after each move if nibbles moved correctly
-    while (!close) {
-      while (SDL_PollEvent(&input)) { // handles all inputs then exits while loop
-        switch (input.type) {
-          case SDL_QUIT:
-            // quitting the game
-            close = 1;
-            break;
-          case SDL_KEYDOWN:
-            direction(&input, nibbles);
-            break;
-        }
-      }
-        move_nibbles(nibbles); // move each square of nibbles FIXME
-    }
-    CU_ASSERT_TRUE(false);
+    SDL_PushEvent(&test_event);
+
+    // Direction up
+    SDL_PollEvent(&input);
+    printf("Key pressed in sym is %d\n", input.key.keysym.sym);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_w);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_w);
+    // Opposite
+    test_event.key.keysym.scancode = SDL_SCANCODE_S;
+    test_event.key.keysym.sym = SDLK_s;
+    SDL_PushEvent(&test_event);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_w);
+
+    // Direction right
+    set_unknown_direction(nibbles);
+    test_event.key.keysym.scancode = SDL_SCANCODE_D;
+    test_event.key.keysym.sym = SDLK_d;
+    SDL_PushEvent(&test_event);
+    SDL_PushEvent(&test_event);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_d);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_d);
+    // Opposite
+    test_event.key.keysym.scancode = SDL_SCANCODE_A;
+    test_event.key.keysym.sym = SDLK_a;
+    SDL_PushEvent(&test_event);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_d);
+    
+    // Direction down
+    set_unknown_direction(nibbles);
+    test_event.key.keysym.scancode = SDL_SCANCODE_S;
+    test_event.key.keysym.sym = SDLK_s;
+    SDL_PushEvent(&test_event);
+    SDL_PushEvent(&test_event);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_s);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_s);
+    // Opposite
+    test_event.key.keysym.scancode = SDL_SCANCODE_W;
+    test_event.key.keysym.sym = SDLK_w;
+    SDL_PushEvent(&test_event);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_s);
+
+    // Direction left
+    set_unknown_direction(nibbles);
+    test_event.key.keysym.scancode = SDL_SCANCODE_A;
+    test_event.key.keysym.sym = SDLK_a;
+    SDL_PushEvent(&test_event);
+    SDL_PushEvent(&test_event);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_a);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_a);
+    // Opposite
+    test_event.key.keysym.scancode = SDL_SCANCODE_D;
+    test_event.key.keysym.sym = SDLK_d;
+    SDL_PushEvent(&test_event);
+    SDL_PollEvent(&input);
+    direction(&input, nibbles);
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_a);
+
+    destroy_nibbles(nibbles);
 }
 
 void test_nibbles_can_collide(void)
@@ -77,7 +143,7 @@ int main(int argc, char *argv[])
     }
 
     if (
-        (CU_add_test(my_test_suite, "Nibbles moves correctly", test_nibbles_moves_in_correct_direction) == NULL) ||
+        (CU_add_test(my_test_suite, "Nibbles is directed correctly", test_nibbles_direction_logic_is_correct) == NULL) ||
         (CU_add_test(my_test_suite, "Nibbles collides correctly", test_nibbles_can_collide) == NULL) ||
         (CU_add_test(my_test_suite, "Can change difficulty", test_can_change_difficulty_and_show_correct_difficulty) == NULL) ||
         0)

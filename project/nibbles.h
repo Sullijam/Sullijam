@@ -14,3 +14,8 @@ Nibbles* init_nibbles();
 /// @brief free nibbles, goes through all parts of nibbles
 /// @param nibbles the nibbles to free
 void destroy_nibbles(Nibbles *nibbles);
+
+
+/// @brief the main gameloop, ran in main.c
+/// @return 0 on success, else 1
+int game_loop();

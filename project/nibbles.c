@@ -77,7 +77,6 @@ void destroy_nibbles(Nibbles *nibbles)
 int game_loop()
 {
   // returns zero on success else non-zero
-  /// TODO: put window init to separate function 
   if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
       printf("error initializing SDL: %s\n", SDL_GetError());
       return 1;
@@ -123,15 +122,10 @@ int game_loop()
       SDL_Delay(117-difficulty); 
     }
   }
-  destroy_nibbles(&nibbles);
+  destroy_nibbles(nibbles);
   SDL_DestroyRenderer(rend);
   SDL_DestroyWindow(win);
   SDL_Quit();
 
   return 0;
-}
-
-int main(int argc, char *argv[])
-{
-  game_loop();
 }

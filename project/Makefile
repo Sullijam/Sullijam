@@ -14,23 +14,22 @@ HDRS := nibbles.h nibbles_logic.h
 SRCS := nibbles.c nibbles_logic.c
 
 # generate names of object files
-OBJS := $(SRCS:.c=.o) test_nibbles.o
+OBJS := $(SRCS:.c=.o)
 
 # name of executable
 EXEC := run_nibbles
 
 # default recipe
-all: $(EXEC)
-
-# recipe for building the final executable
-$(EXEC): $(OBJS) $(HDRS) Makefile
-	$(C_COMPILER) $(C_OPTIONS) -o $@ $(OBJS) $(MODULES)
+all: run_nibbles
 
 # recipe for building object files
 #$(OBJS): $(@:.o=.c) $(HDRS) Makefile
 #    $(C_COMPILER) -o $@ $(@:.o=.c) -c $(C_OPTIONS)
 
-test_nibbles: test_nibbles.o $(OBJS)
+run_nibbles: $(OBJS) main.o $(HDRS) Makefile
+	$(C_COMPILER) $(C_OPTIONS) -o $@ $(OBJS) main.o $(MODULES)
+
+test_nibbles: test_nibbles.o test_nibbles.c $(HDRS)
 	$(C_COMPILER) $(C_OPTIONS) test_nibbles.c $(SRCS) -o $@ $(MODULES) $(CUNIT_LINK)
 
 test: test_nibbles
@@ -56,6 +55,7 @@ memcheck:
 
 # recipe to clean the workspace
 clean:
-	rm -f $(EXEC) test_nibbles $(OBJS)
+	clear
+	rm -f $(EXEC) test_nibbles test_nibbles.o $(OBJS) main.o
 
 .PHONY: all clean

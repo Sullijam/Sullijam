@@ -19,48 +19,40 @@ int difficulty = 10;
 void direction(SDL_Event* event, Nibbles* nibbles)
 {
     // run cases for a specific keypress
-    SDL_Log("Key %c was pressed.\n", event->key.keysym.sym);
     SDL_Keycode key_pressed = SDL_GetKeyFromScancode(event->key.keysym.scancode);
+    SDL_Log("Key pressed was %d", key_pressed);
     switch (key_pressed) {
         case SDLK_w: // move up
             if (nibbles->curr_direction == SDLK_UNKNOWN) { // base case, we just started the game
                 nibbles->curr_direction = SDLK_w;
-                SDL_Log("Nibbles moved up. First move");
             }
             else if(nibbles->curr_direction == SDLK_s) {} // can't move in opposite direction, collides with self
             else {
                 nibbles->curr_direction = SDLK_w;
-                SDL_Log("Nibbles moved up");
             } break;
         case SDLK_s: // move down
             if (nibbles->curr_direction == SDLK_UNKNOWN) {
                 nibbles->curr_direction = SDLK_s;
-                SDL_Log("Nibbles moved down. First move");
             }
             else if(nibbles->curr_direction == SDLK_w) {}
             else {
                 nibbles->curr_direction = SDLK_s;
-                SDL_Log("Nibbles moved down");
             } break; 
         case SDLK_a: // move left
             if (nibbles->curr_direction == SDLK_UNKNOWN) {
                 nibbles->curr_direction = SDLK_a;
-                SDL_Log("Nibbles moved left. First move");
             }
             else if(nibbles->curr_direction == SDLK_d) {}
             else {
                 nibbles->curr_direction = SDLK_a;
-                SDL_Log("Nibbles moved left");
             } break; 
         case SDLK_d: // move right
             if (nibbles->curr_direction == SDLK_UNKNOWN) {
                 nibbles->curr_direction = SDLK_d;
-                SDL_Log("Nibbles moved right. First move");
             }
             else if(nibbles->curr_direction == SDLK_a) {}
             else {
                 nibbles->curr_direction = SDLK_d;
-                SDL_Log("Nibbles moved right");
             } break;
     }
 }
@@ -82,7 +74,6 @@ void move_nibbles(Nibbles* rect)
     }
 }
 
-// TODO: read if modules used in project should also be tested
 void update_display(SDL_Renderer* rend, Nibbles* rect)
 {
     // specify color of renderer with max opaque
@@ -123,4 +114,9 @@ bool collision_detection(Nibbles* rect)
     else {
         return false;
     }
+}
+
+void set_unknown_direction(Nibbles* nibbles)
+{
+    nibbles->curr_direction = SDLK_UNKNOWN;
 }

@@ -3,12 +3,16 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_events.h>
 
+#ifndef _NIBBLES_
+#define _NIBBLES_
+
 typedef struct Nibbles
 {
     SDL_Rect head;
     int curr_direction;
     struct Nibbles* tail;
 } Nibbles;
+#endif
 
 extern int difficulty;
 extern int length_of_nibbles;
@@ -39,3 +43,8 @@ void change_difficulty(int* new_difficulty);
 /// @param rect nibbles as struct Nibbles
 /// @return true if collision occurs, else false
 bool collision_detection(Nibbles* rect);
+
+
+/// @brief sets nibbles current direction to SDLK_UNKONWN (mostly used in testing)
+/// @param nibbles nibbles as struct Nibbles
+void set_unknown_direction(Nibbles* nibbles);
