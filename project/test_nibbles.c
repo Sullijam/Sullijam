@@ -25,41 +25,81 @@ void test_nibbles_direction_logic_is_correct(void)
 {
     // Each case tests a single direction. It also tests so that nibbles cant move in opposite 
     // direction of current direction and current direction after gamestart is correct.
+    if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
+        printf("error initializing SDL: %s\n", SDL_GetError());
+        return 1;
+    }
+    //int close = 0;
     Nibbles *nibbles = init_nibbles();
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_UNKNOWN);
     SDL_Event input;
     SDL_Event test_event;
     SDL_zero(input);
     SDL_zero(test_event);
+    // Defining a keypress in SDL_Event format
     test_event.type = SDL_KEYDOWN;
     test_event.key.type = SDL_KEYDOWN;
     test_event.key.keysym.scancode = SDL_SCANCODE_W;
     test_event.key.keysym.sym = SDLK_w;
+
+    // Pushing the events onto the queue
+    // Direction up
     SDL_PushEvent(&test_event);
+    SDL_PushEvent(&test_event);
+    // Opposite
+    test_event.key.keysym.scancode = SDL_SCANCODE_S;
+    test_event.key.keysym.sym = SDLK_s;
     SDL_PushEvent(&test_event);
 
+    // Direction right
+    test_event.key.keysym.scancode = SDL_SCANCODE_D;
+    test_event.key.keysym.sym = SDLK_d;
+    SDL_PushEvent(&test_event);
+    SDL_PushEvent(&test_event);
+    // Opposite
+    test_event.key.keysym.scancode = SDL_SCANCODE_A;
+    test_event.key.keysym.sym = SDLK_a;
+    SDL_PushEvent(&test_event);
+
+    // Direction left
+    test_event.key.keysym.scancode = SDL_SCANCODE_S;
+    test_event.key.keysym.sym = SDLK_s;
+    SDL_PushEvent(&test_event);
+    SDL_PushEvent(&test_event);
+    // Opposite
+    test_event.key.keysym.scancode = SDL_SCANCODE_W;
+    test_event.key.keysym.sym = SDLK_w;
+    SDL_PushEvent(&test_event);
+
+    // Direction down
+    test_event.key.keysym.scancode = SDL_SCANCODE_A;
+    test_event.key.keysym.sym = SDLK_a;
+    SDL_PushEvent(&test_event);
+    SDL_PushEvent(&test_event);
+    // Opposite
+    test_event.key.keysym.scancode = SDL_SCANCODE_D;
+    test_event.key.keysym.sym = SDLK_d;
+    SDL_PushEvent(&test_event);
+    
+    // This removes events that are added by default
+    /// TODO: make it so that all events not added in this test is removed
+    for (int i = 3; i > 0; i--)
+    {
+        SDL_PollEvent(&input);
+    }
     // Direction up
-    SDL_PollEvent(&input);
-    printf("Key pressed in sym is %d\n", input.key.keysym.sym);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_w);
     SDL_PollEvent(&input);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_w);
     // Opposite
-    test_event.key.keysym.scancode = SDL_SCANCODE_S;
-    test_event.key.keysym.sym = SDLK_s;
-    SDL_PushEvent(&test_event);
     SDL_PollEvent(&input);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_w);
 
     // Direction right
     set_unknown_direction(nibbles);
-    test_event.key.keysym.scancode = SDL_SCANCODE_D;
-    test_event.key.keysym.sym = SDLK_d;
-    SDL_PushEvent(&test_event);
-    SDL_PushEvent(&test_event);
     SDL_PollEvent(&input);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_d);
@@ -67,19 +107,12 @@ void test_nibbles_direction_logic_is_correct(void)
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_d);
     // Opposite
-    test_event.key.keysym.scancode = SDL_SCANCODE_A;
-    test_event.key.keysym.sym = SDLK_a;
-    SDL_PushEvent(&test_event);
     SDL_PollEvent(&input);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_d);
     
     // Direction down
     set_unknown_direction(nibbles);
-    test_event.key.keysym.scancode = SDL_SCANCODE_S;
-    test_event.key.keysym.sym = SDLK_s;
-    SDL_PushEvent(&test_event);
-    SDL_PushEvent(&test_event);
     SDL_PollEvent(&input);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_s);
@@ -87,19 +120,12 @@ void test_nibbles_direction_logic_is_correct(void)
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_s);
     // Opposite
-    test_event.key.keysym.scancode = SDL_SCANCODE_W;
-    test_event.key.keysym.sym = SDLK_w;
-    SDL_PushEvent(&test_event);
     SDL_PollEvent(&input);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_s);
 
     // Direction left
     set_unknown_direction(nibbles);
-    test_event.key.keysym.scancode = SDL_SCANCODE_A;
-    test_event.key.keysym.sym = SDLK_a;
-    SDL_PushEvent(&test_event);
-    SDL_PushEvent(&test_event);
     SDL_PollEvent(&input);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_a);
@@ -107,9 +133,6 @@ void test_nibbles_direction_logic_is_correct(void)
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_a);
     // Opposite
-    test_event.key.keysym.scancode = SDL_SCANCODE_D;
-    test_event.key.keysym.sym = SDLK_d;
-    SDL_PushEvent(&test_event);
     SDL_PollEvent(&input);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_a);
