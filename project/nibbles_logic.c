@@ -59,18 +59,21 @@ void direction(SDL_Event* event, Nibbles* nibbles)
 
 void move_nibbles(Nibbles* rect)
 {
+    /// TODO: update the position of the tail so it moves like a snake
     if (rect->curr_direction == SDLK_UNKNOWN) {} // wait for input from user
-    else if (rect->curr_direction == SDLK_w) { // moving up
-        rect->head.y -= SPEED;
-    }
-    else if (rect->curr_direction == SDLK_s) { // moving down
-        rect->head.y += SPEED;
-    }
-    else if (rect->curr_direction == SDLK_a) { // moving left
-        rect->head.x -= SPEED;
-    }
-    else { // last valid input is right SDLK_d
-        rect->head.x += SPEED;
+    else {
+        if (rect->curr_direction == SDLK_w) { // moving up
+            rect->head.y -= SPEED;
+        }
+        else if (rect->curr_direction == SDLK_s) { // moving down
+            rect->head.y += SPEED;
+        }
+        else if (rect->curr_direction == SDLK_a) { // moving left
+            rect->head.x -= SPEED;
+        }
+        else { // last valid input is right SDLK_d
+            rect->head.x += SPEED;
+        }
     }
 }
 
@@ -88,8 +91,8 @@ void update_display(SDL_Renderer* rend, Nibbles* rect)
     // fill the rect with a color
     SDL_RenderFillRect(rend, &rect->head);
     while (rect->tail != NULL) {
-        SDL_RenderFillRect(rend, &rect->head); // FIXME
         rect = rect->tail;
+        SDL_RenderFillRect(rend, &rect->head);
     }
 
     // update renderer
@@ -108,7 +111,8 @@ int curr_difficulty()
 
 bool collision_detection(Nibbles* rect)
 {
-    if (rect->head.x > 1000 || rect->head.y > 1000 || rect->head.x < 0 || rect->head.y < 0) {
+    // Zero represents the edges of the window and WINDOW_SIZE represents the other edges of the window
+    if (rect->head.x > WINDOW_SIZE || rect->head.y > WINDOW_SIZE || rect->head.x < 0 || rect->head.y < 0) {
         return true;
     }
     else {

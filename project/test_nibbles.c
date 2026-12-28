@@ -6,6 +6,8 @@
 #include "nibbles_logic.h"
 
 #define NIBBLES_SIZE 10
+#define SPEED 10 // Fix so SPEED is global
+#define WINDOW_SIZE 1000
 
 int init_suite(void) {
     // Change this function if you want to do something *before* you
@@ -19,20 +21,23 @@ int clean_suite(void) {
     return 0;
 }
 
-/// TODO: First assert works but the rest is wrong. Must be something 
-/// wrong with SDL_PushEvent() or how events are located/made inside test
+// Each case tests a single direction. It also tests so that nibbles cant move in opposite 
+// direction of current direction and current direction after gamestart is correct.
+// SDL is not needed for testing but makes easier to understand
 void test_nibbles_direction_logic_is_correct(void)
 {
-    // Each case tests a single direction. It also tests so that nibbles cant move in opposite 
-    // direction of current direction and current direction after gamestart is correct.
+
     if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
         printf("error initializing SDL: %s\n", SDL_GetError());
         return 1;
     }
-    //int close = 0;
+    SDL_Event input;
+
+    // This removes events that are added by default
+    while(SDL_PollEvent(&input)){}
+
     Nibbles *nibbles = init_nibbles();
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_UNKNOWN);
-    SDL_Event input;
     SDL_Event test_event;
     SDL_zero(input);
     SDL_zero(test_event);
@@ -81,13 +86,9 @@ void test_nibbles_direction_logic_is_correct(void)
     test_event.key.keysym.sym = SDLK_d;
     SDL_PushEvent(&test_event);
     
-    // This removes events that are added by default
-    /// TODO: make it so that all events not added in this test is removed
-    for (int i = 3; i > 0; i--)
-    {
-        SDL_PollEvent(&input);
-    }
+    /// Testing, removing events one by one
     // Direction up
+    SDL_PollEvent(&input);
     direction(&input, nibbles);
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_w);
     SDL_PollEvent(&input);
@@ -139,10 +140,40 @@ void test_nibbles_direction_logic_is_correct(void)
 
     destroy_nibbles(nibbles);
 }
-
+// We test if the collision detection works. We are not using SDL_PushEvent()
+// since it is not needed
+// The area tested is between (WINDOW_SIZE, WINDOW_SIZE) and (0, 0)
 void test_nibbles_can_collide(void)
 {
-    CU_ASSERT_TRUE(false);
+    if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
+        printf("error initializing SDL: %s\n", SDL_GetError());
+        return 1;
+    }
+    Nibbles *nibbles = init_nibbles();
+    CU_ASSERT_FALSE(collision_detection(nibbles));
+
+    nibbles->head.x = WINDOW_SIZE + 1;
+    CU_ASSERT_TRUE(collision_detection(nibbles));
+
+    nibbles->head.x = -1;
+    CU_ASSERT_TRUE(collision_detection(nibbles));
+
+    nibbles->head.x = WINDOW_SIZE / 2; // Reset x position to starting position
+    nibbles->head.y = WINDOW_SIZE + 1;
+    CU_ASSERT_TRUE(collision_detection(nibbles));    
+
+    nibbles->head.y = -1;
+    CU_ASSERT_TRUE(collision_detection(nibbles));
+
+    nibbles->head.x = WINDOW_SIZE;
+    nibbles->head.y = WINDOW_SIZE;
+    CU_ASSERT_FALSE(collision_detection(nibbles));
+
+    nibbles->head.x = 0;
+    nibbles->head.y = 0;
+    CU_ASSERT_FALSE(collision_detection(nibbles));
+
+    destroy_nibbles(nibbles);
 }
 
 void test_can_change_difficulty_and_show_correct_difficulty(void)

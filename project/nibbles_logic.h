@@ -39,12 +39,12 @@ int curr_difficulty();
 /// @param new_difficulty the new difficulty
 void change_difficulty(int* new_difficulty);
 
-/// @brief detects collisions
+/// @brief detects if nibbles head collides with something
 /// @param rect nibbles as struct Nibbles
 /// @return true if collision occurs, else false
 bool collision_detection(Nibbles* rect);
 
 
-/// @brief sets nibbles current direction to SDLK_UNKONWN (mostly used in testing)
+/// @brief sets nibbles current direction to SDLK_UNKONWN
 /// @param nibbles nibbles as struct Nibbles
 void set_unknown_direction(Nibbles* nibbles);
