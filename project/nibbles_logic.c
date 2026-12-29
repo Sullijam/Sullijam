@@ -62,6 +62,7 @@ void move_nibbles(Nibbles* rect)
     /// TODO: update the position of the tail so it moves like a snake
     if (rect->curr_direction == SDLK_UNKNOWN) {} // wait for input from user
     else {
+        update_tail(rect);
         if (rect->curr_direction == SDLK_w) { // moving up
             rect->head.y -= SPEED;
         }
@@ -90,8 +91,8 @@ void update_display(SDL_Renderer* rend, Nibbles* rect)
 
     // fill the rect with a color
     SDL_RenderFillRect(rend, &rect->head);
-    while (rect->tail != NULL) {
-        rect = rect->tail;
+    while (rect->next != NULL) {
+        rect = rect->next;
         SDL_RenderFillRect(rend, &rect->head);
     }
 
@@ -123,4 +124,27 @@ bool collision_detection(Nibbles* rect)
 void set_unknown_direction(Nibbles* nibbles)
 {
     nibbles->curr_direction = SDLK_UNKNOWN;
+}
+
+Nibbles* get_last_node(Nibbles *nibbles)
+{
+    Nibbles *last_node = nibbles;
+    int counter = 0;
+    while(last_node->next != NULL)
+    {
+        counter++;
+        last_node = last_node->next;
+    }
+    return last_node;
+}
+
+void update_tail(Nibbles* nibbles)
+{
+    Nibbles *last_node = get_last_node(nibbles);
+    while(last_node->prev != NULL)
+    {
+        last_node->head.x = last_node->prev->head.x;
+        last_node->head.y = last_node->prev->head.y;
+        last_node = last_node->prev;
+    }
 }

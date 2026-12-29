@@ -145,10 +145,6 @@ void test_nibbles_direction_logic_is_correct(void)
 // The area tested is between (WINDOW_SIZE, WINDOW_SIZE) and (0, 0)
 void test_nibbles_can_collide(void)
 {
-    if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
-        printf("error initializing SDL: %s\n", SDL_GetError());
-        return 1;
-    }
     Nibbles *nibbles = init_nibbles();
     CU_ASSERT_FALSE(collision_detection(nibbles));
 

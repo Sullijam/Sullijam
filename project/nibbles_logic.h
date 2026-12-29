@@ -10,7 +10,8 @@ typedef struct Nibbles
 {
     SDL_Rect head;
     int curr_direction;
-    struct Nibbles* tail;
+    struct Nibbles* prev;
+    struct Nibbles* next;
 } Nibbles;
 #endif
 
@@ -24,7 +25,7 @@ void direction(SDL_Event* event, Nibbles* nibbles);
 
 /// @brief updates the display between frames
 /// @param rend the SDL renderer used to render onto the screen
-/// @param rect the head of nibbles (TODO: must take care of rest of body)
+/// @param rect the head of nibbles
 void update_display(SDL_Renderer* rend, Nibbles* rect);
 
 /// @brief moves nibbles, called each tick
@@ -44,7 +45,15 @@ void change_difficulty(int* new_difficulty);
 /// @return true if collision occurs, else false
 bool collision_detection(Nibbles* rect);
 
-
 /// @brief sets nibbles current direction to SDLK_UNKONWN
 /// @param nibbles nibbles as struct Nibbles
 void set_unknown_direction(Nibbles* nibbles);
+
+/// @brief gets the last node in nibbles
+/// @param nibbles nibbles to search
+/// @return last node
+Nibbles* get_last_node(Nibbles *nibbles);
+
+/// @brief updates position of the tail
+/// @param nibbles nibbles to update
+void update_tail(Nibbles* nibbles);
