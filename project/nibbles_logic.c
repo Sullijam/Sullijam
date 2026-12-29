@@ -2,10 +2,9 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_timer.h>
+#include "nibbles.h"
 #include "nibbles_logic.h"
 
-#define SPEED 10
-#define WINDOW_SIZE 1000
 
 /**
  * TODO: Collision detection
@@ -59,7 +58,6 @@ void direction(SDL_Event* event, Nibbles* nibbles)
 
 void move_nibbles(Nibbles* rect)
 {
-    /// TODO: update the position of the tail so it moves like a snake
     if (rect->curr_direction == SDLK_UNKNOWN) {} // wait for input from user
     else {
         update_tail(rect);

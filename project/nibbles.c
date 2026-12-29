@@ -3,11 +3,9 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_timer.h>
+#include "nibbles.h"
 #include "nibbles_logic.h"
 
-#define WINDOW_SIZE 1000
-#define NIBBLES_SIZE 10
-#define NIBBLES_LENGTH 3
 /**
 * @game_specifications
 	* Difficulty setting 1-100
@@ -52,7 +50,7 @@ Nibbles* init_nibbles()
 {
   	Nibbles *nibbles = create_nibbles(NIBBLES_SIZE, 0);
   	Nibbles *current_tail = nibbles;
-  	for (int i = 1; i <= NIBBLES_LENGTH; i++) {
+  	for (int i = 1; i < NIBBLES_LENGTH; i++) {
     	current_tail->next = create_nibbles(NIBBLES_SIZE, i);
 		current_tail->next->prev = current_tail;
 		current_tail = current_tail->next;

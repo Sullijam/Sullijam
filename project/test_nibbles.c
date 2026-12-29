@@ -5,9 +5,7 @@
 #include "nibbles.h"
 #include "nibbles_logic.h"
 
-#define NIBBLES_SIZE 10
 #define SPEED 10 // Fix so SPEED is global
-#define WINDOW_SIZE 1000
 
 int init_suite(void) {
     // Change this function if you want to do something *before* you
@@ -140,8 +138,7 @@ void test_nibbles_direction_logic_is_correct(void)
 
     destroy_nibbles(nibbles);
 }
-// We test if the collision detection works. We are not using SDL_PushEvent()
-// since it is not needed
+// We test if the collision detection works. 
 // The area tested is between (WINDOW_SIZE, WINDOW_SIZE) and (0, 0)
 void test_nibbles_can_collide(void)
 {
@@ -175,6 +172,33 @@ void test_nibbles_can_collide(void)
 void test_can_change_difficulty_and_show_correct_difficulty(void)
 {
     CU_ASSERT_TRUE(false);
+}
+
+void test_nibbles_head_and_tail_moves_correctly(void)
+{
+    Nibbles *nibbles_1 = init_nibbles();
+    Nibbles *nibbles_2 = init_nibbles();
+    Nibbles *nibbles_3 = init_nibbles();
+    Nibbles *nibbles_4 = init_nibbles();
+    Nibbles *current = nibbles_1;
+    
+    // Should not move since curr_direction is not updated
+    move_nibbles(nibbles_1);
+
+    for (int i = 0; i < NIBBLES_LENGTH; i++) {
+        CU_ASSERT_EQUAL(current->head.x, (WINDOW_SIZE / 2) + NIBBLES_SIZE * i);
+        current = current->next;
+    }
+
+    nibbles_1->curr_direction = SDLK_w;
+    nibbles_2->curr_direction = SDLK_a;
+    nibbles_3->curr_direction = SDLK_s;
+    nibbles_4->curr_direction = SDLK_d;
+
+    destroy_nibbles(nibbles_1);
+    destroy_nibbles(nibbles_2);
+    destroy_nibbles(nibbles_3);
+    destroy_nibbles(nibbles_4);
 }
 
 int main(int argc, char *argv[])
