@@ -5,7 +5,6 @@
 #include "nibbles.h"
 #include "nibbles_logic.h"
 
-#define SPEED 10 // Fix so SPEED is global
 
 int init_suite(void) {
     // Change this function if you want to do something *before* you
@@ -14,9 +13,62 @@ int init_suite(void) {
 }
 
 int clean_suite(void) {
-    // Change this function if you want to something *after* you
+    // Change this function if you want to do something *after* you
     // run a test suite
     return 0;
+}
+
+void test_creates_nibbles_correctly(void)
+{
+    Nibbles *nibbles = create_nibbles(NIBBLES_SIZE, 1);
+    Nibbles *nibbles_2 = create_nibbles(NIBBLES_SIZE, 2);
+    Nibbles *nibbles_3 = create_nibbles(NIBBLES_SIZE, 3);
+
+    CU_ASSERT_EQUAL(nibbles->head.x, 510);
+    CU_ASSERT_EQUAL(nibbles_2->head.x, 520);
+    CU_ASSERT_EQUAL(nibbles_3->head.x, 530);
+
+    CU_ASSERT_EQUAL(nibbles->head.y, 500);
+    CU_ASSERT_EQUAL(nibbles_2->head.y, 500);
+    CU_ASSERT_EQUAL(nibbles_3->head.y, 500);
+
+    destroy_nibbles(nibbles_2);
+    destroy_nibbles(nibbles_3);
+
+    CU_ASSERT_EQUAL(nibbles->head.h, 10);
+    CU_ASSERT_EQUAL(nibbles->head.w, 10);
+
+    CU_ASSERT_PTR_NULL(nibbles->next);
+    CU_ASSERT_PTR_NULL(nibbles->prev);
+
+    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_UNKNOWN);
+
+    destroy_nibbles(nibbles);
+}
+
+void test_initializes_nibbles_correctly(void)
+{
+    Nibbles *nibbles = init_nibbles();
+
+    CU_ASSERT_PTR_NULL(nibbles->prev);
+    CU_ASSERT_PTR_EQUAL(nibbles->next->prev, nibbles);
+    CU_ASSERT_PTR_EQUAL(nibbles->next->next->prev, nibbles->next);
+
+    CU_ASSERT_PTR_NOT_NULL(nibbles->next);
+    CU_ASSERT_PTR_NOT_NULL(nibbles->next->next);
+    CU_ASSERT_PTR_NULL(nibbles->next->next->next);
+
+    int counter = 0;
+    Nibbles *current = nibbles;
+    while(current != NULL)
+    {
+        counter++;
+        current = current->next;
+    }
+
+    CU_ASSERT(counter == 3);
+
+    destroy_nibbles(nibbles);
 }
 
 // Each case tests a single direction. It also tests so that nibbles cant move in opposite 
@@ -35,7 +87,6 @@ void test_nibbles_direction_logic_is_correct(void)
     while(SDL_PollEvent(&input)){}
 
     Nibbles *nibbles = init_nibbles();
-    CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_UNKNOWN);
     SDL_Event test_event;
     SDL_zero(input);
     SDL_zero(test_event);
@@ -137,6 +188,7 @@ void test_nibbles_direction_logic_is_correct(void)
     CU_ASSERT_EQUAL(nibbles->curr_direction, SDLK_a);
 
     destroy_nibbles(nibbles);
+  	SDL_Quit();
 }
 // We test if the collision detection works. 
 // The area tested is between (WINDOW_SIZE, WINDOW_SIZE) and (0, 0)
@@ -217,8 +269,11 @@ int main(int argc, char *argv[])
     }
 
     if (
+        (CU_add_test(my_test_suite, "Nibbles node initializes with correct data", test_creates_nibbles_correctly) == NULL) ||
+        (CU_add_test(my_test_suite, "Nibbles initializes with correct length and ptr", test_initializes_nibbles_correctly) == NULL) ||
         (CU_add_test(my_test_suite, "Nibbles is directed correctly", test_nibbles_direction_logic_is_correct) == NULL) ||
         (CU_add_test(my_test_suite, "Nibbles collides correctly", test_nibbles_can_collide) == NULL) ||
+        (CU_add_test(my_test_suite, "Nibbles moves correctly", test_nibbles_head_and_tail_moves_correctly) == NULL) ||
         (CU_add_test(my_test_suite, "Can change difficulty", test_can_change_difficulty_and_show_correct_difficulty) == NULL) ||
         0)
     {

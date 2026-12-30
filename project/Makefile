@@ -29,8 +29,8 @@ all: run_nibbles
 run_nibbles: $(OBJS) main.o $(HDRS) Makefile
 	$(C_COMPILER) $(C_OPTIONS) -o $@ $(OBJS) main.o $(MODULES)
 
-test_nibbles: test_nibbles.o test_nibbles.c $(HDRS)
-	$(C_COMPILER) $(C_OPTIONS) test_nibbles.c $(SRCS) -o $@ $(MODULES) $(CUNIT_LINK)
+test_nibbles: test_unit_nibbles.o test_unit_nibbles.c $(HDRS)
+	$(C_COMPILER) $(C_OPTIONS) test_unit_nibbles.c $(SRCS) -o $@ $(MODULES) $(CUNIT_LINK)
 
 test: test_nibbles
 	./test_nibbles
@@ -56,6 +56,6 @@ memcheck:
 # recipe to clean the workspace
 clean:
 	clear
-	rm -f $(EXEC) test_nibbles test_nibbles.o $(OBJS) main.o
+	rm -f $(EXEC) test_nibbles test_unit_nibbles.o $(OBJS) main.o
 
 .PHONY: all clean

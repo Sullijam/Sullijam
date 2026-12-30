@@ -10,6 +10,7 @@
  * TODO: Collision detection
  * TODO: Length
  * TODO: Level changing
+ * TODO: Spawn numbers to eat
  */
 
 // difficulty setting, default value
