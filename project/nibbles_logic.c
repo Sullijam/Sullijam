@@ -71,9 +71,10 @@ void move_nibbles(Nibbles* rect)
         else if (rect->curr_direction == SDLK_a) { // moving left
             rect->head.x -= SPEED;
         }
-        else { // last valid input is right SDLK_d
+        else if (rect->curr_direction == SDLK_d) { // moving right
             rect->head.x += SPEED;
         }
+        else {SDL_Log("Unknown direction. curr_direction is %d.\n", rect->curr_direction);}
     }
 }
 

@@ -29,6 +29,7 @@
   	 * TODO: Levels
   	 * TODO: migrate to SDL3
   	 * TODO: write tests for all files
+	 * TODO: resizing window
   	 */
 
 

@@ -231,9 +231,8 @@ void test_nibbles_head_and_tail_moves_correctly(void)
     Nibbles *nibbles_1 = init_nibbles();
     Nibbles *nibbles_2 = init_nibbles();
     Nibbles *nibbles_3 = init_nibbles();
-    Nibbles *nibbles_4 = init_nibbles();
     Nibbles *current = nibbles_1;
-    
+    int x, y = 500;
     // Should not move since curr_direction is not updated
     move_nibbles(nibbles_1);
 
@@ -245,12 +244,60 @@ void test_nibbles_head_and_tail_moves_correctly(void)
     nibbles_1->curr_direction = SDLK_w;
     nibbles_2->curr_direction = SDLK_a;
     nibbles_3->curr_direction = SDLK_s;
-    nibbles_4->curr_direction = SDLK_d;
+
+    for (int i = 0; i < 3; i++) {
+        move_nibbles(nibbles_1);
+        CU_ASSERT_EQUAL(nibbles_1->head.x, 500);
+        CU_ASSERT_EQUAL(nibbles_1->head.y, 490 - (10 * i));
+        CU_ASSERT_EQUAL(nibbles_1->next->head.x, 500);
+        CU_ASSERT_EQUAL(nibbles_1->next->head.y, 500 - (10 * i));
+        if(i == 0) {x = 510;} else {x = 500;}
+        CU_ASSERT_EQUAL(nibbles_1->next->next->head.x, x);
+        if(i == 2) {y = 490;} else {y = 500;}
+        CU_ASSERT_EQUAL(nibbles_1->next->next->head.y, y);
+    }
+
+    for (int i = 0; i < 3; i++) {
+        move_nibbles(nibbles_2);
+        CU_ASSERT_EQUAL(nibbles_2->head.x, 490 - (10 * i));
+        CU_ASSERT_EQUAL(nibbles_2->head.y, 500);
+        CU_ASSERT_EQUAL(nibbles_2->next->head.x, 500 - (10 * i));
+        CU_ASSERT_EQUAL(nibbles_2->next->head.y, 500);
+        CU_ASSERT_EQUAL(nibbles_2->next->next->head.x, 510 - (10 * i));
+        CU_ASSERT_EQUAL(nibbles_2->next->next->head.y, 500);
+    }
+    x = 500;
+    y = 500;
+    for (int i = 0; i < 3; i++) {
+        move_nibbles(nibbles_3);
+        CU_ASSERT_EQUAL(nibbles_3->head.x, 500);
+        CU_ASSERT_EQUAL(nibbles_3->head.y, 510 + (10 * i));
+        CU_ASSERT_EQUAL(nibbles_3->next->head.x, 500);
+        CU_ASSERT_EQUAL(nibbles_3->next->head.y, 500 + (10 * i));
+        if(i == 0) {x = 510;} else {x = 500;}
+        CU_ASSERT_EQUAL(nibbles_3->next->next->head.x, x);
+        if(i == 2) {y = 510;} else {y = 500;}
+        CU_ASSERT_EQUAL(nibbles_3->next->next->head.y, y);
+    }
+
+    nibbles_3->curr_direction = SDLK_d;
+    x = 500;
+    y = 500;
+    for (int i = 0; i < 3; i++) {
+        move_nibbles(nibbles_3);
+        CU_ASSERT_EQUAL(nibbles_3->head.x, 510 + (10 * i));
+        CU_ASSERT_EQUAL(nibbles_3->head.y, 530);
+        CU_ASSERT_EQUAL(nibbles_3->next->head.x, 500 + (10 * i));
+        CU_ASSERT_EQUAL(nibbles_3->next->head.y, 530);
+        if(i == 2) {x = 510;} else {x = 500;}
+        CU_ASSERT_EQUAL(nibbles_3->next->next->head.x, x);
+        if(i == 0) {y = 520;} else {y = 530;}
+        CU_ASSERT_EQUAL(nibbles_3->next->next->head.y, y);
+    }
 
     destroy_nibbles(nibbles_1);
     destroy_nibbles(nibbles_2);
     destroy_nibbles(nibbles_3);
-    destroy_nibbles(nibbles_4);
 }
 
 int main(int argc, char *argv[])
